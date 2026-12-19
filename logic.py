@@ -8,11 +8,11 @@ class Task:
         if created is None:
             self.created = datetime.now().replace(microsecond=0).isoformat(" ")
         else:
-            self.created = datetime.fromisoformat(created)
+            self.created = created
         if updated is None:
             self.updated = datetime.now().replace(microsecond=0).isoformat(" ")
         else:
-            self.updated = datetime.fromisoformat(updated)
+            self.updated = updated
 
     def to_dict(self):
         return {
@@ -31,6 +31,7 @@ def add_task(data,name):
         max_num = 1
 
     data[max_num] = Task(0, name)
+    save_json(data)
 
 def read_tasks(data,criteria):
     if criteria == "all":
@@ -54,30 +55,50 @@ def read_tasks(data,criteria):
         for key in data.keys():
             if data[key].status == 2:
                 print(f"{key}: {data[key].name}, created: {data[key].created}, updated: {data[key].updated}")
+    else:
+        print("Invalid argument")
     print("\n")
 
 def update_task(data,key,name):
+    try:
+        data[key]
+    except KeyError:
+        print("Invalid key")
+        return None
+
     data[key].name = name
-    data[key].updated = datetime.now().replace(microsecond=0)
+    data[key].updated = datetime.now().replace(microsecond=0).isoformat(" ")
+    save_json(data)
 
 def mark(data,key,status):
+    try:
+        data[key]
+    except KeyError:
+        print("Invalid key")
+        return None
+
     if status == "todo":
         data[key].status = 0
-        data[key].updated = datetime.now().replace(microsecond=0)
+        data[key].updated = datetime.now().replace(microsecond=0).isoformat(" ")
+        save_json(data)
     elif status == "in-progress":
         data[key].status = 1
-        data[key].updated = datetime.now().replace(microsecond=0)
+        data[key].updated = datetime.now().replace(microsecond=0).isoformat(" ")
+        save_json(data)
     elif status == "done":
         data[key].status = 2
-        data[key].updated = datetime.now().replace(microsecond=0)
+        data[key].updated = datetime.now().replace(microsecond=0).isoformat(" ")
+        save_json(data)
     else:
         print("Invalid status")
 
 def remove_task(data,key):
     try:
         del data[key]
+        save_json(data)
     except KeyError:
         print("Invalid task number")
+        return None
 
 def load_json(data):
     try:
@@ -93,4 +114,4 @@ def save_json(data):
     for key in data.keys():
         data[key] = data[key].to_dict()
     with open("data.json", "w") as file:
-        json.dump(data, file, indent=4, )
+        json.dump(data, file, indent=4,)
