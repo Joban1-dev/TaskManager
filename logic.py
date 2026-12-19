@@ -1,136 +1,83 @@
 import json
+from datetime import datetime
 
 class Task:
-    def __init__(self,status,name):
+    def __init__(self,status,name,created=None,updated=None):
         self.name = name
         self.status = status
+        if created is None:
+            self.created = datetime.now().replace(microsecond=0).isoformat(" ")
+        else:
+            self.created = datetime.fromisoformat(created)
+        if updated is None:
+            self.updated = datetime.now().replace(microsecond=0).isoformat(" ")
+        else:
+            self.updated = datetime.fromisoformat(updated)
 
     def to_dict(self):
         return {
             "name": self.name,
-            "status": self.status
+            "status": self.status,
+            "created": self.created,
+            "updated": self.updated
         }
 
-def add_task(data):
+def add_task(data,name):
     keys = list(data.keys())
     if not len(keys) == 0:
         # Converts the list in int, gets the biggest number, converts it into an int
         max_num = int(max(list(map(int,keys)))) + 1
     else:
         max_num = 1
-    while True:
-        name = input("Enter name of task: ")
-        name = name.strip()
-        if not len(name) == 0:
-            break
-        else:
-            print("Invalid name")
 
     data[max_num] = Task(0, name)
 
-def read_tasks(data):
-    if len(data) <= 0:
-        print("Data is currently empty")
-        return None
-
-    print("1: All tasks\n"
-          "2: All completed tasks\n"
-          "3: All tasks in progress\n")
-
-    choice = input("Enter a choice: ")
-    choice = choice.replace(" ","")
-
-    if choice == "1":
-        for key,value in data.items():
-            if value.status == 0:
-                status = "in progress"
-            else:
+def read_tasks(data,criteria):
+    if criteria == "all":
+        for key in data.keys():
+            if data[key].status == 0:
+                status = "todo"
+            elif data[key].status == 1:
+                status = "in-progress"
+            elif data[key].status == 2:
                 status = "done"
-            print(f"{key}: {value.name}, {status}")
-    elif choice == "2":
-        for key,value in data.items():
-            if value.status == 1:
-                status = "done"
-                print(f"{key}: {value.name}, {status}")
-    elif choice == "3":
-        for key,value in data.items():
-            if value.status == 0:
-                status = "in progress"
-                print(f"{key}: {value.name}, {status}")
-
+            print(f"{key}: {data[key].name}, {status}, created: {data[key].created}, updated: {data[key].updated}")
+    elif criteria == "todo":
+        for key in data.keys():
+            if data[key].status == 0:
+                print(f"{key}: {data[key].name}, created: {data[key].created}, updated: {data[key].updated}")
+    elif criteria == "in-progress":
+        for key in data.keys():
+            if data[key].status == 1:
+                print(f"{key}: {data[key].name}, created: {data[key].created}, updated: {data[key].updated}")
+    elif criteria == "done":
+        for key in data.keys():
+            if data[key].status == 2:
+                print(f"{key}: {data[key].name}, created: {data[key].created}, updated: {data[key].updated}")
     print("\n")
 
-def update_task(data):
-    key = input("Enter task number: ")
-    try:
-        check = data[key]
-        while True:
-            name = input("Enter name of task(!keep to keep the same name): ")
-            name = name.strip()
-            if not len(name) == 0:
-                break
-            else:
-                print("Invalid name")
+def update_task(data,key,name):
+    data[key].name = name
+    data[key].updated = datetime.now().replace(microsecond=0)
 
-        if not name == "!keep":
-            check.name = name
-
-        print("0: in progress\n1: done")
-        status_input = input("Enter a choice: ")
-        status_input = status_input.replace(" ","")
-
-        if not status_input == "1" and not status_input == "0":
-            print("Invalid choice")
-        else:
-            check.status = int(status_input)
-    except KeyError:
-        print("Task number is incorrect")
-
-def remove_task(data):
-    print("1: Remove by task number\n"
-          "2: Remove all completed tasks\n"
-          "3: Remove all in progress tasks\n"
-          "4: Remove all tasks\n")
-    choice = input("Enter a choice: ")
-    choice = choice.replace(" ", "")
-
-    if choice not in ("1","2","3","4"):
-        print("Invalid choice")
-        return None
-
-    if choice == "1":
-        key = input("Enter task number: ")
-        try:
-            del data[key]
-        except KeyError:
-            print("Invalid task number")
+def mark(data,key,status):
+    if status == "todo":
+        data[key].status = 0
+        data[key].updated = datetime.now().replace(microsecond=0)
+    elif status == "in-progress":
+        data[key].status = 1
+        data[key].updated = datetime.now().replace(microsecond=0)
+    elif status == "done":
+        data[key].status = 2
+        data[key].updated = datetime.now().replace(microsecond=0)
     else:
-        confirmation = input("Enter 'CONFIRM' to confirm: ")
-        confirmation = confirmation.replace(" ", "")
+        print("Invalid status")
 
-        if not confirmation == "CONFIRM":
-            print("Invalid")
-            return None
-
-        if choice == "2":
-            if confirmation == "CONFIRM":
-                keys = list()
-                for key,value in data.items():
-                    if data[key].status == 1:
-                        keys.append(key)
-                for i in keys:
-                    del data[i]
-        elif choice == "3":
-            if confirmation == "CONFIRM":
-                keys = list()
-                for key, value in data.items():
-                    if data[key].status == 0:
-                        keys.append(key)
-                for i in keys:
-                    del data[i]
-        elif choice == "4":
-            if confirmation == "CONFIRM":
-                data.clear()
+def remove_task(data,key):
+    try:
+        del data[key]
+    except KeyError:
+        print("Invalid task number")
 
 def load_json(data):
     try:
