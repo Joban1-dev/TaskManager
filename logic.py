@@ -31,13 +31,34 @@ def add_task(data):
 def read_tasks(data):
     if len(data) <= 0:
         print("Data is currently empty")
-    for key,value in data.items():
-        if value.status == 0:
-            status = "in progress"
-        else:
-            status = "done"
-        print(f"{key}: {value.name}, {status}")
-    print("")
+        return None
+
+    print("1: All tasks\n"
+          "2: All completed tasks\n"
+          "3: All tasks in progress\n")
+
+    choice = input("Enter a choice: ")
+    choice = choice.replace(" ","")
+
+    if choice == "1":
+        for key,value in data.items():
+            if value.status == 0:
+                status = "in progress"
+            else:
+                status = "done"
+            print(f"{key}: {value.name}, {status}")
+    elif choice == "2":
+        for key,value in data.items():
+            if value.status == 1:
+                status = "done"
+                print(f"{key}: {value.name}, {status}")
+    elif choice == "3":
+        for key,value in data.items():
+            if value.status == 0:
+                status = "in progress"
+                print(f"{key}: {value.name}, {status}")
+
+    print("\n")
 
 def update_task(data):
     key = input("Enter task number: ")

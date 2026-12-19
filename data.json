@@ -4,7 +4,7 @@
         "status": 0
     },
     "2": {
-        "name": "    sleeping",
-        "status": 0
+        "name": "sleeping",
+        "status": 1
     }
 }
